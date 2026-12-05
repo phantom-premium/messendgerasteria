@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Белый силуэт пузыря для значка в строке состояния (системе нужна однотонная картинка) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M12,3 C7.03,3 3,6.58 3,11 c0,2.1 0.9,4 2.4,5.4 L4.3,20.5 l4.4,-2.2 c1,0.3 2.2,0.5 3.3,0.5 c4.97,0 9,-3.58 9,-8 C21,6.58 16.97,3 12,3z" />
+</vector>
