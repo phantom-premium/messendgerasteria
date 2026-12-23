@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Стикеры</title>
+<style>
+  :root {
+    --bg: #0f1117; --card: #171a23; --card2: #1e222d; --border: #2a2e3a;
+    --text: #f2f3f7; --text-dim: #9aa0b0; --accent: #2f7bff;
+    --danger: #ef4444; --ok: #22c55e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+  body { padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px)); }
+  h1 { font-size: 18px; margin: 4px 0 4px; }
+  h2 { font-size: 14px; margin: 0 0 10px; }
+  .muted { color: var(--text-dim); font-size: 13px; line-height: 1.5; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row + .row { margin-top: 10px; }
+  .row.wrap { flex-wrap: wrap; }
+  .grow { flex: 1; min-width: 0; }
+  input[type=text], select {
+    width: 100%; background: var(--card2); border: 1px solid var(--border); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-size: 14px; font-family: inherit; outline: none;
+  }
+  input[type=text]:focus, select:focus { border-color: var(--accent); }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=color] { width: 38px; height: 34px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: var(--card2); flex: none; }
+  label.field { display: block; font-size: 12px; color: var(--text-dim); margin: 10px 0 4px; }
+  .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: rgba(239,68,68,.12); color: var(--danger); border: 1px solid rgba(239,68,68,.35); }
+  .btn-sm { padding: 7px 11px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .wide { width: 100%; }
+  .seg { display: flex; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+  .seg button { flex: 1; border: none; background: transparent; color: var(--text-dim); padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+  .seg button.on { background: var(--accent); color: #fff; }
+  .packs { display: grid; gap: 10px; }
+  .pack { background: var(--card2); border: 1px solid var(--border); border-radius: 12px; padding: 10px; cursor: pointer; }
+  .pack .ph { display: flex; justify-content: space-between; gap: 8px; font-weight: 700; font-size: 14px; }
+  .pack .ph span:last-child { color: var(--text-dim); font-weight: 500; font-size: 12px; white-space: nowrap; }
+  .strip { display: flex; gap: 6px; margin-top: 8px; overflow: hidden; }
+  .strip img { width: 44px; height: 44px; object-fit: contain; flex: none; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px; margin-top: 8px; }
+  .cell { position: relative; aspect-ratio: 1; background: var(--card2); border: 1px solid var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; }
+  .cell img { max-width: 88%; max-height: 88%; object-fit: contain; }
+  .cell .x { position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; border-radius: 50%; border: none; background: rgba(0,0,0,.65); color: #fff; font-size: 13px; line-height: 22px; padding: 0; cursor: pointer; }
+  .back { background: none; border: none; color: var(--accent); font-size: 14px; font-weight: 600; cursor: pointer; padding: 4px 0 10px; font-family: inherit; }
+  .stage { display: flex; justify-content: center; }
+  .stage canvas {
+    width: min(100%, 340px); aspect-ratio: 1; border-radius: 14px; touch-action: none; cursor: grab;
+    background-color: #fff;
+    background-image: linear-gradient(45deg, #d9d9d9 25%, transparent 25%, transparent 75%, #d9d9d9 75%), linear-gradient(45deg, #d9d9d9 25%, transparent 25%, transparent 75%, #d9d9d9 75%);
+    background-size: 20px 20px; background-position: 0 0, 10px 10px;
+  }
+  .hint { font-size: 12px; color: var(--text-dim); text-align: center; margin-top: 6px; }
+  .toggle { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 14px; }
+  .toggle input { width: 20px; height: 20px; accent-color: var(--accent); }
+  .hidden { display: none !important; }
+  .toast { position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    background: #2b303d; color: #fff; padding: 10px 16px; border-radius: 12px; font-size: 13px; opacity: 0; pointer-events: none; transition: opacity .2s; max-width: 90%; text-align: center; z-index: 9; }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ===== Список паков ===== -->
+<div id="viewList">
+  <h1>🎨 Стикеры</h1>
+  <div class="muted" style="margin-bottom:14px">Делайте свои стикеры и мини-эмодзи из любых картинок: обрезка, удаление фона, подпись, обводка.</div>
+
+  <div class="card">
+    <h2>Новый пак</h2>
+    <label class="field" style="margin-top:0">Название (до 40 символов)</label>
+    <input type="text" id="newTitle" maxlength="40" placeholder="Например, «Мой кот»">
+    <label class="field">Тип</label>
+    <div class="seg" id="newKind"><button data-k="sticker" class="on">Стикеры</button><button data-k="emoji">Мини-эмодзи</button></div>
+    <button class="btn btn-primary wide" id="createBtn" style="margin-top:12px">Создать и добавить картинки</button>
+  </div>
+
+  <div class="card">
+    <h2>Мои паки</h2>
+    <div id="packs" class="packs"><div class="muted">Загрузка…</div></div>
+  </div>
+
+  <div class="card">
+    <h2>Добавить чужой пак по коду</h2>
+    <div class="row"><input type="text" id="codeInput" maxlength="12" placeholder="Код из 8 символов" autocapitalize="characters"><button class="btn btn-secondary" id="codeBtn">Добавить</button></div>
+  </div>
+</div>
+
+<!-- ===== Один пак ===== -->
+<div id="viewPack" class="hidden">
+  <button class="back" id="backList">← Все паки</button>
+  <div class="card">
+    <h1 id="packTitle" style="margin-top:0"></h1>
+    <div class="muted" id="packMeta"></div>
+    <div class="row wrap" style="margin-top:12px">
+      <button class="btn btn-primary" id="addImgBtn">＋ Добавить картинки</button>
+      <button class="btn btn-secondary btn-sm" id="renameBtn">Переименовать</button>
+      <button class="btn btn-secondary btn-sm" id="shareBtn">Код пака</button>
+      <button class="btn btn-danger btn-sm" id="deleteBtn">Удалить</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple class="hidden">
+  </div>
+  <div class="card">
+    <div id="itemsGrid" class="grid"></div>
+    <div id="itemsEmpty" class="muted hidden">В паке пока пусто. Добавьте картинки — они откроются в редакторе.</div>
+  </div>
+</div>
+
+<!-- ===== Редактор ===== -->
+<div id="viewEditor" class="hidden">
+  <button class="back" id="backPack">← К паку</button>
+  <div class="muted" id="queueInfo" style="margin-bottom:8px"></div>
+  <div class="stage"><canvas id="cv" width="512" height="512"></canvas></div>
+  <div class="hint">Перетаскивайте картинку пальцем или мышью</div>
+
+  <div class="card" style="margin-top:14px">
+    <label class="field" style="margin-top:0">Размер</label>
+    <input type="range" id="zoom" min="10" max="300" value="100">
+    <label class="field">Поворот</label>
+    <input type="range" id="rot" min="-180" max="180" value="0">
+    <div class="row wrap" style="margin-top:10px">
+      <button class="btn btn-secondary btn-sm" id="flipBtn">⇋ Отразить</button>
+      <button class="btn btn-secondary btn-sm" id="resetBtn">Сбросить</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="toggle"><span>Удалить фон</span><input type="checkbox" id="bgOn"></div>
+    <div id="bgOpts" class="hidden">
+      <label class="field">Чувствительность</label>
+      <input type="range" id="bgTol" min="5" max="120" value="45">
+      <div class="muted" style="margin-top:4px">Убирает однотонный фон, который касается краёв картинки.</div>
+    </div>
+    <div class="toggle" style="margin-top:14px"><span>Белая обводка</span><input type="checkbox" id="olOn"></div>
+    <div id="olOpts" class="hidden">
+      <div class="row" style="margin-top:8px"><input type="range" id="olW" min="2" max="24" value="8" class="grow"><input type="color" id="olColor" value="#ffffff"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <label class="field" style="margin-top:0">Подпись</label>
+    <input type="text" id="capText" maxlength="40" placeholder="Текст на стикере">
+    <div class="row" style="margin-top:8px">
+      <div class="seg grow" id="capPos"><button data-p="top">Сверху</button><button data-p="bottom" class="on">Снизу</button></div>
+      <input type="color" id="capColor" value="#ffffff" title="Цвет текста">
+    </div>
+  </div>
+
+  <div class="row">
+    <button class="btn btn-primary grow" id="saveBtn">Добавить в пак</button>
+    <button class="btn btn-secondary" id="skipBtn">Пропустить</button>
+  </div>
+  <div class="row">
+    <button class="btn btn-secondary grow btn-sm" id="dlPng">Скачать PNG</button>
+    <button class="btn btn-secondary grow btn-sm" id="dlWebp">Скачать WebP</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var toastTimer = null;
+  function toast(msg) {
+    var el = $('toast'); el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+  function api(path, opts) {
+    return fetch(path, Object.assign({ credentials: 'include', headers: { 'Content-Type': 'application/json' } }, opts || {}))
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ('Ошибка ' + r.status)); return d; }); });
+  }
+  function post(path, body) { return api(path, { method: 'POST', body: JSON.stringify(body || {}) }); }
+  function show(name) {
+    ['viewList', 'viewPack', 'viewEditor'].forEach(function (v) { $(v).classList.toggle('hidden', v !== name); });
+    window.scrollTo(0, 0);
+  }
+
+  var LIMITS = { sticker: { size: 512, bytes: 1.5 * 1024 * 1024, max: 120 }, emoji: { size: 256, bytes: 512 * 1024, max: 200 } };
+  var packs = [];          // мои паки (в т.ч. только что созданные пустые)
+  var current = null;      // открытый пак
+  var newKind = 'sticker';
+
+  /* ---------- Список ---------- */
+  function loadPacks() {
+    return api('/api/sticker-packs').then(function (d) {
+      var server = (d.packs || []);
+      // пустые, только что созданные паки сервер не отдаёт — оставляем их локально
+      var keep = packs.filter(function (p) { return p.mine && !p.items.length && !server.some(function (s) { return s.id === p.id; }); });
+      packs = server.concat(keep);
+      renderPacks();
+    }).catch(function (e) { $('packs').innerHTML = ''; var m = document.createElement('div'); m.className = 'muted'; m.textContent = e.message || 'Не удалось загрузить паки'; $('packs').appendChild(m); });
+  }
+  function renderPacks() {
+    var box = $('packs'); box.innerHTML = '';
+    var mine = packs.filter(function (p) { return p.mine; });
+    var others = packs.filter(function (p) { return !p.mine; });
+    if (!packs.length) { var e = document.createElement('div'); e.className = 'muted'; e.textContent = 'Паков пока нет. Создайте первый выше.'; box.appendChild(e); return; }
+    mine.concat(others).forEach(function (p) {
+      var el = document.createElement('div'); el.className = 'pack';
+      var h = document.createElement('div'); h.className = 'ph';
+      var a = document.createElement('span'); a.textContent = p.title + (p.mine ? '' : ' (чужой)');
+      var b = document.createElement('span'); b.textContent = (p.kind === 'emoji' ? 'эмодзи' : 'стикеры') + ' · ' + p.items.length;
+      h.appendChild(a); h.appendChild(b); el.appendChild(h);
+      var st = document.createElement('div'); st.className = 'strip';
+      p.items.slice(0, 6).forEach(function (it) { var im = document.createElement('img'); im.src = it.url; im.alt = ''; im.loading = 'lazy'; st.appendChild(im); });
+      el.appendChild(st);
+      el.addEventListener('click', function () { openPack(p); });
+      box.appendChild(el);
+    });
+  }
+  $('newKind').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    newKind = b.dataset.k;
+    Array.prototype.forEach.call($('newKind').children, function (x) { x.classList.toggle('on', x === b); });
+  });
+  $('createBtn').addEventListener('click', function () {
+    var title = $('newTitle').value.trim();
+    if (!title) { toast('Введите название пака'); return; }
+    $('createBtn').disabled = true;
+    post('/api/sticker-packs/create', { title: title, kind: newKind }).then(function (d) {
+      $('newTitle').value = '';
+      packs.push(d.pack); openPack(d.pack);
+      $('fileInput').click();
+    }).catch(function (e) { toast(e.message); }).then(function () { $('createBtn').disabled = false; });
+  });
+  $('codeBtn').addEventListener('click', function () {
+    var code = $('codeInput').value.trim();
+    if (!code) return;
+    post('/api/sticker-packs/add', { code: code }).then(function (d) { toast('Добавлен пак «' + (d.title || '') + '»'); $('codeInput').value = ''; return loadPacks(); })
+      .catch(function (e) { toast(e.message); });
+  });
+
+  /* ---------- Пак ---------- */
+  function openPack(p) { current = p; renderPack(); show('viewPack'); }
+  function renderPack() {
+    $('packTitle').textContent = current.title;
+    var lim = LIMITS[current.kind] || LIMITS.sticker;
+    $('packMeta').textContent = (current.kind === 'emoji' ? 'Мини-эмодзи' : 'Стикеры') + ' · ' + current.items.length + ' из ' + lim.max + (current.mine ? '' : ' · чужой пак, править нельзя');
+    ['addImgBtn', 'renameBtn'].forEach(function (id) { $(id).classList.toggle('hidden', !current.mine); });
+    $('deleteBtn').textContent = current.mine ? 'Удалить' : 'Убрать у себя';
+    var g = $('itemsGrid'); g.innerHTML = '';
+    current.items.forEach(function (it) {
+      var c = document.createElement('div'); c.className = 'cell';
+      var im = document.createElement('img'); im.src = it.url; im.alt = ''; c.appendChild(im);
+      if (current.mine) {
+        var x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.title = 'Удалить';
+        x.addEventListener('click', function () {
+          post('/api/sticker-packs/' + encodeURIComponent(current.id) + '/remove-item', { itemId: it.id })
+            .then(function (d) { current.items = d.items || []; renderPack(); }).catch(function (e) { toast(e.message); });
+        });
+        c.appendChild(x);
+      }
+      g.appendChild(c);
+    });
+    $('itemsEmpty').classList.toggle('hidden', current.items.length > 0 || !current.mine);
+  }
+  $('backList').addEventListener('click', function () { show('viewList'); loadPacks(); });
+  $('renameBtn').addEventListener('click', function () {
+    var t = prompt('Новое название пака', current.title);
+    if (!t || !t.trim()) return;
+    post('/api/sticker-packs/' + encodeURIComponent(current.id) + '/rename', { title: t.trim() })
+      .then(function (d) { current.title = d.title; renderPack(); }).catch(function (e) { toast(e.message); });
+  });
+  $('shareBtn').addEventListener('click', function () {
+    var code = current.code || '';
+    var done = function () { toast('Код ' + code + ' скопирован. Друзья добавляют пак по этому коду.'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(code).then(done, function () { prompt('Код пака', code); });
+    else prompt('Код пака', code);
+  });
+  $('deleteBtn').addEventListener('click', function () {
+    if (!confirm(current.mine ? 'Удалить пак «' + current.title + '»? Отправленные ранее стикеры в чатах останутся.' : 'Убрать пак из вашего списка?')) return;
+    post('/api/sticker-packs/' + encodeURIComponent(current.id) + '/delete').then(function () {
+      packs = packs.filter(function (p) { return p.id !== current.id; }); show('viewList'); renderPacks();
+    }).catch(function (e) { toast(e.message); });
+  });
+  $('addImgBtn').addEventListener('click', function () { $('fileInput').click(); });
+  $('fileInput').addEventListener('change', function () {
+    var files = Array.prototype.slice.call($('fileInput').files || []).filter(function (f) { return /^image\//.test(f.type); });
+    $('fileInput').value = '';
+    if (!files.length) return;
+    queue = files; qTotal = files.length; nextInQueue();
+  });
+
+  /* ---------- Редактор ---------- */
+  var cv = $('cv'), ctx = cv.getContext('2d');
+  var queue = [], qTotal = 0;
+  var S = 512;                 // размер холста (512 стикер / 256 эмодзи)
+  var img = null;              // исходное изображение (может быть уменьшено до 1024)
+  var cutCanvas = null;        // изображение с удалённым фоном
+  var st = { zoom: 1, rot: 0, flip: false, x: 0, y: 0, base: 1 };
+  var busy = false, raf = 0;
+
+  function loadImageFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        // уменьшаем очень большие картинки — быстрее и достаточно для 512×512
+        var m = Math.max(im.naturalWidth, im.naturalHeight), k = m > 1024 ? 1024 / m : 1;
+        var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); resolve(c);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('Не удалось открыть картинку')); };
+      im.src = url;
+    });
+  }
+
+  function nextInQueue() {
+    if (!queue.length) { show('viewPack'); renderPack(); return; }
+    var file = queue.shift();
+    var n = qTotal - queue.length;
+    $('queueInfo').textContent = 'Картинка ' + n + ' из ' + qTotal + ' · пак «' + current.title + '»';
+    loadImageFile(file).then(function (c) {
+      img = c; cutCanvas = null;
+      S = (LIMITS[current.kind] || LIMITS.sticker).size;
+      cv.width = S; cv.height = S;
+      resetEditor(); show('viewEditor'); render();
+    }).catch(function (e) { toast(e.message); nextInQueue(); });
+  }
+  function resetEditor() {
+    st.zoom = 1; st.rot = 0; st.flip = false; st.x = 0; st.y = 0;
+    st.base = Math.min(S / img.width, S / img.height) * 0.92;
+    $('zoom').value = 100; $('rot').value = 0;
+    $('bgOn').checked = false; $('bgOpts').classList.add('hidden');
+    $('olOn').checked = false; $('olOpts').classList.add('hidden');
+    $('capText').value = '';
+  }
+
+  // Удаление однотонного фона: заливка от краёв картинки похожим цветом.
+  function buildCut() {
+    var w = img.width, h = img.height;
+    var c = document.createElement('canvas'); c.width = w; c.height = h;
+    var x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    var d = x.getImageData(0, 0, w, h), p = d.data;
+    var tol = Number($('bgTol').value);
+    // эталонный цвет — среднее по четырём углам
+    var pts = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]], r = 0, g = 0, b = 0;
+    pts.forEach(function (q) { var i = (q[1] * w + q[0]) * 4; r += p[i]; g += p[i + 1]; b += p[i + 2]; });
+    r /= 4; g /= 4; b /= 4;
+    var seen = new Uint8Array(w * h), stack = [];
+    function similar(i) { var dr = p[i] - r, dg = p[i + 1] - g, db = p[i + 2] - b; return Math.sqrt(dr * dr + dg * dg + db * db) <= tol; }
+    function push(px, py) { var k = py * w + px; if (px < 0 || py < 0 || px >= w || py >= h || seen[k]) return; if (!similar(k * 4)) return; seen[k] = 1; stack.push(k); }
+    for (var i = 0; i < w; i++) { push(i, 0); push(i, h - 1); }
+    for (var j = 0; j < h; j++) { push(0, j); push(w - 1, j); }
+    while (stack.length) {
+      var k = stack.pop(), px = k % w, py = (k - px) / w;
+      p[k * 4 + 3] = 0;
+      push(px + 1, py); push(px - 1, py); push(px, py + 1); push(px, py - 1);
+    }
+    // мягкий край: пиксели, соседствующие с удалённым фоном, чуть прозрачнее
+    for (var y = 1; y < h - 1; y++) for (var xx = 1; xx < w - 1; xx++) {
+      var kk = y * w + xx;
+      if (seen[kk]) continue;
+      if (seen[kk - 1] || seen[kk + 1] || seen[kk - w] || seen[kk + w]) p[kk * 4 + 3] = 150;
+    }
+    x.putImageData(d, 0, 0);
+    return c;
+  }
+
+  function render() {
+    if (!img) return;
+    var src = img;
+    if ($('bgOn').checked) { if (!cutCanvas) cutCanvas = buildCut(); src = cutCanvas; }
+    // 1) картинка с поворотом/масштабом на прозрачном холсте
+    var art = document.createElement('canvas'); art.width = S; art.height = S;
+    var a = art.getContext('2d');
+    a.save();
+    a.translate(S / 2 + st.x * S, S / 2 + st.y * S);
+    a.rotate(st.rot * Math.PI / 180);
+    var sc = st.base * st.zoom; a.scale(st.flip ? -sc : sc, sc);
+    a.imageSmoothingQuality = 'high';
+    a.drawImage(src, -src.width / 2, -src.height / 2);
+    a.restore();
+    // 2) итог
+    ctx.clearRect(0, 0, S, S);
+    if ($('olOn').checked) {
+      var w = Number($('olW').value) * S / 512, col = $('olColor').value;
+      var tmp = document.createElement('canvas'); tmp.width = S; tmp.height = S;
+      var t = tmp.getContext('2d');
+      var steps = 24;
+      for (var i = 0; i < steps; i++) { var ang = i / steps * Math.PI * 2; t.drawImage(art, Math.cos(ang) * w, Math.sin(ang) * w); }
+      t.globalCompositeOperation = 'source-in'; t.fillStyle = col; t.fillRect(0, 0, S, S);
+      ctx.drawImage(tmp, 0, 0);
+    }
+    ctx.drawImage(art, 0, 0);
+    // 3) подпись
+    var text = $('capText').value.trim();
+    if (text) {
+      var size = S * 0.13;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+      do { ctx.font = '800 ' + size + 'px Impact, "Arial Black", system-ui, sans-serif'; size -= 2; } while (ctx.measureText(text).width > S * 0.92 && size > 10);
+      var pos = $('capPos').querySelector('.on').dataset.p;
+      var y = pos === 'top' ? S * 0.11 : S * 0.89;
+      ctx.lineWidth = Math.max(3, S * 0.012 * 3); ctx.strokeStyle = '#000'; ctx.strokeText(text, S / 2, y);
+      ctx.fillStyle = $('capColor').value; ctx.fillText(text, S / 2, y);
+    }
+  }
+  function scheduleRender() { if (raf) return; raf = requestAnimationFrame(function () { raf = 0; render(); }); }
+
+  // перетаскивание
+  var drag = null;
+  cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY, ox: st.x, oy: st.y }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointermove', function (e) {
+    if (!drag) return;
+    var r = cv.getBoundingClientRect();
+    st.x = drag.ox + (e.clientX - drag.x) / r.width; st.y = drag.oy + (e.clientY - drag.y) / r.height; scheduleRender();
+  });
+  ['pointerup', 'pointercancel'].forEach(function (ev) { cv.addEventListener(ev, function () { drag = null; cv.style.cursor = 'grab'; }); });
+  cv.addEventListener('wheel', function (e) {
+    e.preventDefault();
+    var v = Math.min(300, Math.max(10, Number($('zoom').value) * (e.deltaY < 0 ? 1.06 : 0.94)));
+    $('zoom').value = v; st.zoom = v / 100; scheduleRender();
+  }, { passive: false });
+
+  $('zoom').addEventListener('input', function () { st.zoom = Number($('zoom').value) / 100; scheduleRender(); });
+  $('rot').addEventListener('input', function () { st.rot = Number($('rot').value); scheduleRender(); });
+  $('flipBtn').addEventListener('click', function () { st.flip = !st.flip; scheduleRender(); });
+  $('resetBtn').addEventListener('click', function () { var keep = $('capText').value; resetEditor(); $('capText').value = keep; scheduleRender(); });
+  $('bgOn').addEventListener('change', function () { $('bgOpts').classList.toggle('hidden', !$('bgOn').checked); scheduleRender(); });
+  $('bgTol').addEventListener('input', function () { cutCanvas = null; scheduleRender(); });
+  $('olOn').addEventListener('change', function () { $('olOpts').classList.toggle('hidden', !$('olOn').checked); scheduleRender(); });
+  ['olW', 'olColor', 'capText', 'capColor'].forEach(function (id) { $(id).addEventListener('input', scheduleRender); });
+  $('capPos').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    Array.prototype.forEach.call($('capPos').children, function (x) { x.classList.toggle('on', x === b); });
+    scheduleRender();
+  });
+  $('backPack').addEventListener('click', function () { queue = []; show('viewPack'); renderPack(); });
+  $('skipBtn').addEventListener('click', nextInQueue);
+
+  function toBlob(type, q) { return new Promise(function (res) { cv.toBlob(res, type, q); }); }
+  function blobToBase64(blob) {
+    return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(new Error('Не удалось прочитать файл')); }; r.readAsDataURL(blob); });
+  }
+  function download(blob, name) { var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  $('dlPng').addEventListener('click', function () { render(); toBlob('image/png').then(function (b) { download(b, 'sticker.png'); }); });
+  $('dlWebp').addEventListener('click', function () { render(); toBlob('image/webp', 0.92).then(function (b) { if (!b || b.type !== 'image/webp') { toast('Этот браузер не умеет WebP — скачайте PNG'); return; } download(b, 'sticker.webp'); }); });
+
+  $('saveBtn').addEventListener('click', function () {
+    if (busy) return;
+    busy = true; $('saveBtn').disabled = true; $('saveBtn').textContent = 'Сохраняем…';
+    render();
+    var lim = LIMITS[current.kind] || LIMITS.sticker, ext = 'png';
+    toBlob('image/png').then(function (b) {
+      if (b && b.size > lim.bytes) {
+        return toBlob('image/webp', 0.85).then(function (w) { if (w && w.type === 'image/webp') { ext = 'webp'; return w; } return b; });
+      }
+      return b;
+    }).then(function (blob) {
+      if (!blob) throw new Error('Не удалось сохранить картинку');
+      if (blob.size > lim.bytes) throw new Error('Картинка слишком тяжёлая для этого типа пака. Уменьшите размер или уберите обводку.');
+      return blobToBase64(blob).then(function (dataUrl) { return post('/api/upload', { filename: 'sticker.' + ext, dataBase64: dataUrl }); });
+    }).then(function (up) {
+      return post('/api/sticker-packs/' + encodeURIComponent(current.id) + '/items', { urls: [up.url] });
+    }).then(function (d) {
+      current.items = d.items || current.items;
+      if (!d.added) toast('Не добавлено: пак заполнен или файл не подошёл'); else toast('Добавлено в пак');
+      nextInQueue();
+    }).catch(function (e) { toast(e.message || 'Ошибка сохранения'); })
+      .then(function () { busy = false; $('saveBtn').disabled = false; $('saveBtn').textContent = 'Добавить в пак'; });
+  });
+
+  loadPacks();
+})();
+</script>
+</body>
+</html>

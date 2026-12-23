@@ -1,0 +1,29 @@
+/* Меню скрепки: плавающая шторка с кнопками-пилюлями */
+.modal:not(.story-modal):not(.miniapp-modal) .modal-card.at-sheet {
+  width: calc(100% - 16px); margin-bottom: max(8px, env(safe-area-inset-bottom, 0px));
+  border-radius: 34px; padding: 10px 10px 20px; background: var(--bg); gap: 14px;
+}
+.at-sheet .modal-title { padding: 0 8px; }
+.attach-grid.at-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 6px; }
+.attach-grid.at-grid button { padding: 0; gap: 7px; font-weight: 500; font-size: 13px; }
+.attach-grid.at-grid button.hidden { display: none; }
+.attach-grid.at-grid button:active { background: none; }
+.at-pill {
+  width: 100%; max-width: 86px; height: 58px; border-radius: 999px; background: var(--bg-panel);
+  display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 3px rgba(0,0,0,.07);
+  transition: transform .14s var(--ease-liquid);
+}
+button:active > .at-pill { transform: scale(.92); }
+button:focus-visible > .at-pill { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-theme]:not([data-theme$="light"]) .at-pill svg[fill="#414a54"] { fill: #c9d1da; }
+
+/* Гирлянда по нижнему краю шапок */
+html.ny .chat-header, html.ny .sidebar-top {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='14'%3E%3Cstyle%3Ecircle%7Banimation:t 1.8s ease-in-out infinite alternate%7Dcircle:nth-of-type(even)%7Banimation-delay:-1.8s%7D@keyframes t%7Bto%7Bopacity:.35%7D%7D@media(prefers-reduced-motion:reduce)%7Bcircle%7Banimation:none%7D%7D%3C/style%3E%3Cpath d='M0 1Q12 7 24 1T48 1T72 1T96 1' fill='none' stroke='%232f7d55' stroke-width='1.3'/%3E%3Ccircle cx='12' cy='8' r='3.2' fill='%23ff4d5e'/%3E%3Ccircle cx='36' cy='8' r='3.2' fill='%23ffc233'/%3E%3Ccircle cx='60' cy='8' r='3.2' fill='%2337c978'/%3E%3Ccircle cx='84' cy='8' r='3.2' fill='%23479dff'/%3E%3C/svg%3E");
+  background-repeat: repeat-x; background-position: left bottom;
+}
+#nySnow, #nyFire { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 150; }
+#nyFire { z-index: 250; }
+.ny-days { font-size: 12px; color: var(--text-dim); white-space: nowrap; }
+.ny-row { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+.ny-row input { width: 20px; height: 20px; accent-color: var(--accent); }
